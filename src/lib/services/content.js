@@ -15,6 +15,52 @@ function linesFromCopy(copy, fallbackLines) {
   return lines.length > 0 ? lines : fallbackLines;
 }
 
+function stringOrEmpty(value, fallback = "") {
+  return typeof value === "string" ? value : fallback;
+}
+
+function defaultImage(image) {
+  return {
+    src: image?.src || "",
+    alt: image?.alt || "",
+    width: image?.width || 0,
+    height: image?.height || 0,
+    storagePath: image?.storagePath || "",
+    slot: image?.slot,
+  };
+}
+
+function mergeImage(stored, fallback) {
+  const image = stored && typeof stored === "object" ? stored : {};
+  const next = defaultImage({
+    src: textOrFallback(image.src, fallback.src),
+    alt: textOrFallback(image.alt, fallback.alt),
+    width: Number(image.width) > 0 ? Number(image.width) : fallback.width,
+    height: Number(image.height) > 0 ? Number(image.height) : fallback.height,
+    storagePath: stringOrEmpty(image.storagePath, fallback.storagePath || ""),
+    slot: fallback.slot,
+  });
+
+  if (!fallback.slot) {
+    delete next.slot;
+  }
+
+  return next;
+}
+
+function publicImage(image) {
+  const next = {
+    src: image.src,
+    alt: image.alt,
+  };
+
+  if (image.width) next.width = image.width;
+  if (image.height) next.height = image.height;
+  if (image.slot) next.slot = image.slot;
+
+  return next;
+}
+
 export function getDefaultServicesForm() {
   return {
     hero: {
@@ -31,6 +77,7 @@ export function getDefaultServicesForm() {
       number: item.number,
       title: item.title.join("\n"),
       copy: item.copy,
+      image: defaultImage(item.image),
     })),
   };
 }
@@ -57,6 +104,7 @@ export function mergeServicesForm(stored) {
       number: item.number,
       title: textOrFallback(items[index]?.title, item.title),
       copy: textOrFallback(items[index]?.copy, item.copy),
+      image: mergeImage(items[index]?.image, item.image),
     })),
   };
 }
@@ -79,7 +127,11 @@ export function applyServicesForm(form) {
     items: servicesPage.items.map((item, index) => ({
       ...item,
       number: item.number,
-      image: item.image,
+      image: {
+        ...item.image,
+        ...publicImage(merged.items[index].image),
+        slot: item.image.slot,
+      },
       title: linesFromCopy(merged.items[index].title, item.title),
       copy: merged.items[index].copy,
     })),

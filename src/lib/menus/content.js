@@ -180,6 +180,258 @@ export function createEmptyMenuItem(id, sortOrder, seeded = false) {
   };
 }
 
+export function createEmptyLunchSelection(id, sortOrder) {
+  return {
+    id,
+    name: "New menu selection",
+    description: "",
+    price: "",
+    image: defaultImage({ src: "", alt: "", width: 0, height: 0 }),
+    sortOrder,
+  };
+}
+
+export function createEmptyLunchAddOn(id, sortOrder) {
+  return {
+    id,
+    name: "New add-on",
+    description: "",
+    price: "",
+    sortOrder,
+  };
+}
+
+export function createEmptyLunchPackage(id, sortOrder, seeded = false) {
+  return {
+    id,
+    name: "New lunch package",
+    tagline: "",
+    description: "",
+    image: defaultImage({ src: "", alt: "", width: 0, height: 0 }),
+    minimumOrder: "",
+    minimumPerSelection: "",
+    sortOrder,
+    active: true,
+    seeded,
+    selections: [],
+    addOns: [],
+  };
+}
+
+function mergeLunchSelection(stored, fallback) {
+  const item = stored && typeof stored === "object" ? stored : {};
+
+  return {
+    id: textOrFallback(item.id, fallback.id),
+    name: textOrFallback(item.name, fallback.name),
+    description: stringOrEmpty(item.description, fallback.description),
+    price: stringOrEmpty(item.price, fallback.price),
+    image: mergeImage(item.image, fallback.image),
+    sortOrder:
+      Number.isFinite(Number(item.sortOrder)) && Number(item.sortOrder) >= 0
+        ? Number(item.sortOrder)
+        : fallback.sortOrder,
+  };
+}
+
+function mergeLunchAddOn(stored, fallback) {
+  const item = stored && typeof stored === "object" ? stored : {};
+
+  return {
+    id: textOrFallback(item.id, fallback.id),
+    name: textOrFallback(item.name, fallback.name),
+    description: stringOrEmpty(item.description, fallback.description),
+    price: stringOrEmpty(item.price, fallback.price),
+    sortOrder:
+      Number.isFinite(Number(item.sortOrder)) && Number(item.sortOrder) >= 0
+        ? Number(item.sortOrder)
+        : fallback.sortOrder,
+  };
+}
+
+function mergeLunchList(storedItems, defaults, mergeItem, createEmpty) {
+  if (!Array.isArray(storedItems)) {
+    return defaults;
+  }
+
+  const defaultsById = new Map(defaults.map((item) => [item.id, item]));
+
+  return storedItems.map((item, index) => {
+    const fallback =
+      defaultsById.get(item?.id) || createEmpty(`item-${index + 1}`, index);
+    return mergeItem(item, fallback);
+  });
+}
+
+function mergeLunchPackage(stored, fallback) {
+  const item = stored && typeof stored === "object" ? stored : {};
+
+  return {
+    id: textOrFallback(item.id, fallback.id),
+    name: textOrFallback(item.name, fallback.name),
+    tagline: stringOrEmpty(item.tagline, fallback.tagline),
+    description: stringOrEmpty(item.description, fallback.description),
+    image: mergeImage(item.image, fallback.image),
+    minimumOrder: stringOrEmpty(item.minimumOrder, fallback.minimumOrder),
+    minimumPerSelection: stringOrEmpty(
+      item.minimumPerSelection,
+      fallback.minimumPerSelection,
+    ),
+    sortOrder:
+      Number.isFinite(Number(item.sortOrder)) && Number(item.sortOrder) >= 0
+        ? Number(item.sortOrder)
+        : fallback.sortOrder,
+    active: typeof item.active === "boolean" ? item.active : fallback.active,
+    seeded: fallback.seeded === true,
+    selections: mergeLunchList(
+      item.selections,
+      fallback.selections,
+      mergeLunchSelection,
+      createEmptyLunchSelection,
+    ),
+    addOns: mergeLunchList(
+      item.addOns,
+      fallback.addOns,
+      mergeLunchAddOn,
+      createEmptyLunchAddOn,
+    ),
+  };
+}
+
+function mergeLunchPackages(storedPackages, defaults) {
+  if (!Array.isArray(storedPackages)) {
+    return defaults;
+  }
+
+  const defaultsById = new Map(defaults.map((item) => [item.id, item]));
+
+  return storedPackages.map((item, index) => {
+    const fallback =
+      defaultsById.get(item?.id) ||
+      createEmptyLunchPackage(`package-${index + 1}`, index, false);
+    return mergeLunchPackage(item, fallback);
+  });
+}
+
+function defaultCorporateLunchPackages() {
+  const lemonade = {
+    id: "signature-blueberry-lemonade",
+    name: "Signature Blueberry Lemonade",
+    description:
+      "A refreshing touch for a brighter workday. Fresh blueberries • lemon • honey • mint. No concentrates.",
+    price: "$4.50 each",
+    sortOrder: 0,
+  };
+
+  return [
+    {
+      id: "corporate-team-lunch",
+      name: "Corporate Team Lunch",
+      tagline: "Fresh • Balanced • Made for the Workday",
+      description:
+        "Wholesome, flavorful meals to keep your team energized and productive.",
+      image: defaultImage({
+        src: "/images/menus/corporate-team-lunch.jpg",
+        alt: "Golden Spoon Corporate Team Lunch menu.",
+        width: 1024,
+        height: 682,
+      }),
+      minimumOrder: "Minimum order: 10 lunches",
+      minimumPerSelection: "Minimum 5 per menu selection",
+      sortOrder: 0,
+      active: true,
+      seeded: true,
+      selections: [
+        {
+          id: "golden-herb-chicken",
+          name: "Golden Herb Chicken",
+          description:
+            "Herb-marinated chicken, roasted baby potatoes, fresh vegetables and our signature herb sauce.",
+          price: "$18.95 per person",
+          image: defaultImage({ src: "", alt: "", width: 0, height: 0 }),
+          sortOrder: 0,
+        },
+        {
+          id: "turkey-meatballs",
+          name: "Turkey Meatballs",
+          description:
+            "Juicy turkey meatballs, Mediterranean herb couscous, roasted vegetables and Golden Spoon Signature Herb Sauce.",
+          price: "$19.95 per person",
+          image: defaultImage({ src: "", alt: "", width: 0, height: 0 }),
+          sortOrder: 1,
+        },
+        {
+          id: "mediterranean-chicken-wrap",
+          name: "Mediterranean Chicken Wrap",
+          description:
+            "Grilled chicken, fresh vegetables, feta, greens and our signature sauce, served with a Mediterranean side salad.",
+          price: "$18.95 per person",
+          image: defaultImage({ src: "", alt: "", width: 0, height: 0 }),
+          sortOrder: 2,
+        },
+        {
+          id: "mediterranean-quinoa-bowl",
+          name: "Mediterranean Quinoa Bowl",
+          description:
+            "Nutrient-rich quinoa, chickpeas, fresh vegetables, feta, olives and Golden Spoon Signature Mediterranean Sauce.",
+          price: "$18.95 per person",
+          image: defaultImage({ src: "", alt: "", width: 0, height: 0 }),
+          sortOrder: 3,
+        },
+      ],
+      addOns: [{ ...lemonade }],
+    },
+    {
+      id: "signature-european-lunch-box",
+      name: "Signature European Lunch Box",
+      tagline: "Elevated • European-Inspired • Made for the Workday",
+      description:
+        "A refined lunch experience with fresh ingredients, European flavors and effortless style.",
+      image: defaultImage({
+        src: "/images/menus/signature-european-lunch-box.jpg",
+        alt: "Golden Spoon Signature European Lunch Box menu.",
+        width: 1024,
+        height: 682,
+      }),
+      minimumOrder: "Minimum order: 10 lunches",
+      minimumPerSelection: "Minimum 5 per menu selection",
+      sortOrder: 1,
+      active: true,
+      seeded: true,
+      selections: [
+        {
+          id: "mediterranean-herb-chicken",
+          name: "Mediterranean Herb Chicken",
+          description:
+            "Herb-roasted chicken • Lemon-Herb Orzo • French green beans • Golden Spoon Signature Herb Sauce",
+          price: "$22.95 per person",
+          image: defaultImage({ src: "", alt: "", width: 0, height: 0 }),
+          sortOrder: 0,
+        },
+        {
+          id: "european-slow-roasted-beef-brioche",
+          name: "European Slow-Roasted Beef Brioche",
+          description:
+            "Slow-roasted beef • brioche • Gruyère • caramelized onions • arugula • Golden Spoon Signature Herb Sauce • French Green Bean & Potato Salad • Mediterranean Lemon Dressing",
+          price: "$24.95 per person",
+          image: defaultImage({ src: "", alt: "", width: 0, height: 0 }),
+          sortOrder: 1,
+        },
+        {
+          id: "herb-roasted-salmon",
+          name: "Herb-Roasted Salmon",
+          description:
+            "Herb-roasted salmon • Lemon-Herb Orzo • roasted asparagus • Golden Spoon Signature Sauce",
+          price: "$25.95 per person",
+          image: defaultImage({ src: "", alt: "", width: 0, height: 0 }),
+          sortOrder: 2,
+        },
+      ],
+      addOns: [{ ...lemonade, id: "signature-blueberry-lemonade-box" }],
+    },
+  ];
+}
+
 export function getDefaultMenusForm() {
   return {
     hero: {
@@ -214,6 +466,13 @@ export function getDefaultMenusForm() {
     customEvents: {
       items: defaultCustomEventItems(),
     },
+    corporateLunches: {
+      eyebrow: "Corporate Lunches & Office Catering",
+      copy: "Fresh, thoughtfully prepared lunches for office teams, meetings and business gatherings. Choose from our curated lunch packages, with flexible menu selections designed for convenient workplace ordering.",
+      ctaLabel: "Inquire About Corporate Lunches",
+      ctaHref: "/contact?eventType=corporate-lunch#inquiry",
+      packages: defaultCorporateLunchPackages(),
+    },
   };
 }
 
@@ -231,6 +490,10 @@ export function mergeMenusForm(stored) {
   const customEvents =
     data.customEvents && typeof data.customEvents === "object"
       ? data.customEvents
+      : {};
+  const corporateLunches =
+    data.corporateLunches && typeof data.corporateLunches === "object"
+      ? data.corporateLunches
       : {};
 
   return {
@@ -271,6 +534,25 @@ export function mergeMenusForm(stored) {
     },
     customEvents: {
       items: mergeMenuItems(customEvents.items, defaults.customEvents.items),
+    },
+    corporateLunches: {
+      eyebrow: textOrFallback(
+        corporateLunches.eyebrow,
+        defaults.corporateLunches.eyebrow,
+      ),
+      copy: textOrFallback(corporateLunches.copy, defaults.corporateLunches.copy),
+      ctaLabel: textOrFallback(
+        corporateLunches.ctaLabel,
+        defaults.corporateLunches.ctaLabel,
+      ),
+      ctaHref: textOrFallback(
+        corporateLunches.ctaHref,
+        defaults.corporateLunches.ctaHref,
+      ),
+      packages: mergeLunchPackages(
+        corporateLunches.packages,
+        defaults.corporateLunches.packages,
+      ),
     },
   };
 }
@@ -334,6 +616,41 @@ export function applyMenusForm(form) {
         },
       ],
     })),
+    corporateLunches: {
+      eyebrow: merged.corporateLunches.eyebrow,
+      copy: merged.corporateLunches.copy,
+      ctaLabel: merged.corporateLunches.ctaLabel,
+      ctaHref: merged.corporateLunches.ctaHref,
+      packages: [...merged.corporateLunches.packages]
+        .sort((left, right) => (left.sortOrder ?? 0) - (right.sortOrder ?? 0))
+        .filter((item) => item.active !== false)
+        .map((item) => ({
+          id: item.id,
+          name: item.name,
+          tagline: item.tagline,
+          description: item.description,
+          image: publicImage(item.image),
+          minimumOrder: item.minimumOrder,
+          minimumPerSelection: item.minimumPerSelection,
+          selections: [...item.selections]
+            .sort((left, right) => (left.sortOrder ?? 0) - (right.sortOrder ?? 0))
+            .map((selection) => ({
+              id: selection.id,
+              name: selection.name,
+              description: selection.description,
+              price: selection.price,
+              image: publicImage(selection.image),
+            })),
+          addOns: [...item.addOns]
+            .sort((left, right) => (left.sortOrder ?? 0) - (right.sortOrder ?? 0))
+            .map((addOn) => ({
+              id: addOn.id,
+              name: addOn.name,
+              description: addOn.description,
+              price: addOn.price,
+            })),
+        })),
+    },
     disclaimer: menusPage.disclaimer,
     cta: menusPage.cta,
   };

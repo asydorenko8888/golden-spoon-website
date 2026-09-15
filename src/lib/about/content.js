@@ -15,6 +15,60 @@ function linesFromCopy(copy, fallbackLines) {
   return lines.length > 0 ? lines : fallbackLines;
 }
 
+function stringOrEmpty(value, fallback = "") {
+  return typeof value === "string" ? value : fallback;
+}
+
+function defaultImage(image) {
+  return {
+    src: image?.src || "",
+    alt: image?.alt || "",
+    width: image?.width || 0,
+    height: image?.height || 0,
+    storagePath: image?.storagePath || "",
+    slot: image?.slot,
+  };
+}
+
+function mergeImage(stored, fallback) {
+  const image = stored && typeof stored === "object" ? stored : {};
+  const next = defaultImage({
+    src: textOrFallback(image.src, fallback.src),
+    alt: textOrFallback(image.alt, fallback.alt),
+    width: Number(image.width) > 0 ? Number(image.width) : fallback.width,
+    height: Number(image.height) > 0 ? Number(image.height) : fallback.height,
+    storagePath: stringOrEmpty(image.storagePath, fallback.storagePath || ""),
+    slot: fallback.slot,
+  });
+
+  if (!fallback.slot) {
+    delete next.slot;
+  }
+
+  return next;
+}
+
+function publicImage(image) {
+  const next = {
+    src: image.src,
+    alt: image.alt,
+  };
+
+  if (image.width) next.width = image.width;
+  if (image.height) next.height = image.height;
+  if (image.slot) next.slot = image.slot;
+
+  return next;
+}
+
+function applySectionImage(fallback, stored) {
+  return {
+    ...fallback,
+    ...publicImage(stored),
+    slot: fallback.slot,
+  };
+}
+
 const LEGACY_STORY_HEADING_1 = "A Passion for People";
 const LEGACY_STORY_HEADING_2 = "and Great Food";
 const LEGACY_STORY_COPY =
@@ -50,11 +104,13 @@ export function getDefaultAboutForm() {
       headingLine1: aboutPage.hero.heading[0],
       headingLine2: aboutPage.hero.heading[1],
       copy: aboutPage.hero.copy.join("\n"),
+      image: defaultImage(aboutPage.hero.image),
     },
     story: {
       headingLine1: aboutPage.story.heading[0],
       headingLine2: aboutPage.story.heading[1],
       copy: aboutPage.story.copy.join("\n\n"),
+      image: defaultImage(aboutPage.story.image),
     },
     values: aboutPage.values.map((item) => ({
       title: item.title,
@@ -65,6 +121,7 @@ export function getDefaultAboutForm() {
       headingLine1: aboutPage.approach.heading[0],
       headingLine2: aboutPage.approach.heading[1],
       copy: aboutPage.approach.copy.join("\n\n"),
+      image: defaultImage(aboutPage.approach.image),
     },
     cta: {
       eyebrow: aboutPage.cta.eyebrow,
@@ -90,6 +147,7 @@ export function mergeAboutForm(stored) {
       headingLine1: textOrFallback(hero.headingLine1, defaults.hero.headingLine1),
       headingLine2: textOrFallback(hero.headingLine2, defaults.hero.headingLine2),
       copy: textOrFallback(hero.copy, defaults.hero.copy),
+      image: mergeImage(hero.image, defaults.hero.image),
     },
     story: {
       headingLine1: replaceLegacy(
@@ -103,6 +161,7 @@ export function mergeAboutForm(stored) {
         defaults.story.headingLine2,
       ),
       copy: replaceLegacy(story.copy, LEGACY_STORY_COPY, defaults.story.copy),
+      image: mergeImage(story.image, defaults.story.image),
     },
     values: defaults.values.map((item, index) => ({
       title: textOrFallback(values[index]?.title, item.title),
@@ -119,6 +178,7 @@ export function mergeAboutForm(stored) {
         defaults.approach.headingLine2,
       ),
       copy: replaceLegacy(approach.copy, LEGACY_APPROACH_COPY, defaults.approach.copy),
+      image: mergeImage(approach.image, defaults.approach.image),
     },
     cta: {
       eyebrow: textOrFallback(cta.eyebrow, defaults.cta.eyebrow),
@@ -137,11 +197,13 @@ export function applyAboutForm(form) {
       eyebrow: merged.hero.eyebrow,
       heading: [merged.hero.headingLine1, merged.hero.headingLine2],
       copy: linesFromCopy(merged.hero.copy, aboutPage.hero.copy),
+      image: applySectionImage(aboutPage.hero.image, merged.hero.image),
     },
     story: {
       ...aboutPage.story,
       heading: [merged.story.headingLine1, merged.story.headingLine2],
       copy: paragraphsFromCopy(merged.story.copy, aboutPage.story.copy),
+      image: applySectionImage(aboutPage.story.image, merged.story.image),
     },
     values: aboutPage.values.map((item, index) => ({
       ...item,
@@ -153,6 +215,7 @@ export function applyAboutForm(form) {
       eyebrow: merged.approach.eyebrow,
       heading: [merged.approach.headingLine1, merged.approach.headingLine2],
       copy: paragraphsFromCopy(merged.approach.copy, aboutPage.approach.copy),
+      image: applySectionImage(aboutPage.approach.image, merged.approach.image),
     },
     cta: {
       ...aboutPage.cta,

@@ -6,6 +6,7 @@ import MenuDisclaimer from "@/components/menus/MenuDisclaimer";
 import MenuIntro from "@/components/menus/MenuIntro";
 import MenusHero from "@/components/menus/MenusHero";
 import YachtCollections from "@/components/menus/YachtCollections";
+import CorporateLunches from "@/components/menus/CorporateLunches";
 import { getPublicMenusContent } from "@/lib/menus/getPublicMenusContent";
 import { site } from "@/data/siteContent";
 
@@ -27,6 +28,7 @@ export default async function MenusPage() {
       <MenuIntro content={content.intro} />
       <YachtCollections content={content.yacht} />
       <CelebrationMenus content={content.celebrations} />
+      <CorporateLunches content={content.corporateLunches} />
       <CustomEventMenus sections={content.customEvents} />
       <MenuDisclaimer copy={content.disclaimer} />
       <GalleryCta content={content.cta} />

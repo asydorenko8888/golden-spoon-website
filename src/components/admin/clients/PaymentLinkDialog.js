@@ -17,6 +17,7 @@ export default function PaymentLinkDialog({ draft, onClose, onCreated, onRequest
   const [error, setError] = useState(null);
   const [createdUrl, setCreatedUrl] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [messageCopied, setMessageCopied] = useState(false);
 
   useEffect(() => {
     if (!draft) return undefined;
@@ -50,6 +51,8 @@ export default function PaymentLinkDialog({ draft, onClose, onCreated, onRequest
     }
 
     setCreatedUrl(result.url);
+    setCopied(false);
+    setMessageCopied(false);
     onCreated?.({
       url: result.url,
       paymentType: draft.paymentType,
@@ -62,8 +65,31 @@ export default function PaymentLinkDialog({ draft, onClose, onCreated, onRequest
     try {
       await navigator.clipboard.writeText(createdUrl);
       setCopied(true);
+      setMessageCopied(false);
     } catch {
       setError("The payment link could not be copied.");
+    }
+  }
+
+  async function onCopyMessage() {
+    if (!createdUrl) return;
+    try {
+      await navigator.clipboard.writeText(
+        [
+          "Golden Spoon Boutique Catering",
+          "",
+          `Your payment amount is ${formatMoney(draft.amount)}.`,
+          "",
+          "Please use the secure payment link below to complete your payment:",
+          createdUrl,
+          "",
+          "Thank you!",
+        ].join("\n"),
+      );
+      setMessageCopied(true);
+      setCopied(false);
+    } catch {
+      setError("The payment message could not be copied.");
     }
   }
 
@@ -147,6 +173,13 @@ export default function PaymentLinkDialog({ draft, onClose, onCreated, onRequest
                 className="rounded-md border border-neutral-300 px-4 py-2.5 text-xs font-medium tracking-[0.16em] text-neutral-700 uppercase"
               >
                 {copied ? "Copied" : "Copy payment link"}
+              </button>
+              <button
+                type="button"
+                onClick={onCopyMessage}
+                className="rounded-md border border-neutral-300 px-4 py-2.5 text-xs font-medium tracking-[0.16em] text-neutral-700 uppercase"
+              >
+                {messageCopied ? "Copied" : "Copy payment message"}
               </button>
               <a
                 href={createdUrl}

@@ -7,6 +7,7 @@ import {
   getDefaultAboutForm,
   mergeAboutForm,
 } from "@/lib/about/content";
+import MenuImageField from "@/components/admin/menus/MenuImageField";
 
 function Field({ id, label, hint, children }) {
   return (
@@ -130,8 +131,8 @@ export default function AboutEditor() {
         About
       </h1>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-600">
-        Edit the existing About page copy. The public layout, images, and spacing
-        stay the same.
+        Edit the existing About page copy and replace the hero, story, and
+        approach images. The public layout and spacing stay the same.
       </p>
 
       {loading ? (
@@ -190,6 +191,15 @@ export default function AboutEditor() {
                 className={inputClass}
               />
             </Field>
+            <MenuImageField
+              id="about-hero-image"
+              image={form.hero.image}
+              folder="about/hero"
+              onChange={(image) => updateSection("hero", "image", image)}
+              onError={(text) => {
+                if (text) setMessage({ type: "error", text });
+              }}
+            />
           </fieldset>
 
           <fieldset className="space-y-4 rounded-lg border border-neutral-200 bg-white p-5">
@@ -233,6 +243,15 @@ export default function AboutEditor() {
                 className={inputClass}
               />
             </Field>
+            <MenuImageField
+              id="about-story-image"
+              image={form.story.image}
+              folder="about/story"
+              onChange={(image) => updateSection("story", "image", image)}
+              onError={(text) => {
+                if (text) setMessage({ type: "error", text });
+              }}
+            />
           </fieldset>
 
           <fieldset className="space-y-6 rounded-lg border border-neutral-200 bg-white p-5">
@@ -329,6 +348,15 @@ export default function AboutEditor() {
                 className={inputClass}
               />
             </Field>
+            <MenuImageField
+              id="about-approach-image"
+              image={form.approach.image}
+              folder="about/approach"
+              onChange={(image) => updateSection("approach", "image", image)}
+              onError={(text) => {
+                if (text) setMessage({ type: "error", text });
+              }}
+            />
           </fieldset>
 
           <fieldset className="space-y-4 rounded-lg border border-neutral-200 bg-white p-5">

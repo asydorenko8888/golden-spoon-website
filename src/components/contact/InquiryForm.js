@@ -2,6 +2,8 @@
 
 import { useId, useState } from "react";
 
+const CORPORATE_LUNCH_EVENT = "corporate-lunch";
+
 const initialValues = {
   name: "",
   email: "",
@@ -82,6 +84,7 @@ export default function InquiryForm({
   labels = {},
   messagePlaceholder = "Tell us about your event, preferences and anything you’d like us to know.",
   submitLabel = "Send Inquiry",
+  initialEventType = "",
 }) {
   const fieldLabels = {
     name: "Full Name *",
@@ -102,12 +105,17 @@ export default function InquiryForm({
     note: success?.note || DEFAULT_SUCCESS.note,
   };
   const formId = useId();
-  const [values, setValues] = useState(initialValues);
+  const [values, setValues] = useState(() => ({
+    ...initialValues,
+    eventType: initialEventType === CORPORATE_LUNCH_EVENT ? CORPORATE_LUNCH_EVENT : "",
+  }));
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [deliveryError, setDeliveryError] = useState(null);
   const [honeypot, setHoneypot] = useState("");
+  const showCorporateLunchHint = values.eventType === CORPORATE_LUNCH_EVENT;
+  const corporateLunchHintId = `${formId}-corporate-lunch-hint`;
 
   function update(name, value) {
     setValues((current) => ({ ...current, [name]: value }));
@@ -368,6 +376,14 @@ export default function InquiryForm({
           label={fieldLabels.message}
           className="sm:col-span-2"
         >
+          {showCorporateLunchHint ? (
+            <p
+              id={corporateLunchHintId}
+              className="mb-2 text-[0.72rem] leading-5 text-ink-soft lg:text-[0.864rem] lg:leading-5"
+            >
+              For Corporate Lunch orders, please include the package, menu selections and quantity of each item.
+            </p>
+          ) : null}
           <textarea
             id={`${formId}-message`}
             name="message"
@@ -375,6 +391,9 @@ export default function InquiryForm({
             value={values.message}
             onChange={(event) => update("message", event.target.value)}
             placeholder={messagePlaceholder}
+            aria-describedby={
+              showCorporateLunchHint ? corporateLunchHintId : undefined
+            }
             className={`${fieldClass} resize-y`}
           />
         </Field>

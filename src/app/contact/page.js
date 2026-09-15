@@ -14,14 +14,23 @@ export const metadata = {
     "Tell us a little about your occasion and we’ll help you create a catering experience tailored to you.",
 };
 
-export default async function ContactPage() {
+export default async function ContactPage({ searchParams }) {
   const content = await getPublicContactContent();
+  const query = await searchParams;
+  const eventType = Array.isArray(query?.eventType)
+    ? query.eventType[0]
+    : query?.eventType;
+  const initialEventType =
+    eventType === "corporate-lunch" ? "corporate-lunch" : "";
 
   return (
     <>
       <ContactHero content={content.hero} />
       <ContactStrip items={content.strip} />
-      <InquirySection content={content.inquiry} />
+      <InquirySection
+        content={content.inquiry}
+        initialEventType={initialEventType}
+      />
       <ServiceArea content={content.serviceArea} />
       <ContactClosing content={content.closing} />
     </>

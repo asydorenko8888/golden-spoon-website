@@ -2,7 +2,7 @@ import Container from "@/components/ui/Container";
 import { OliveSprig } from "@/components/ui/Ornaments";
 import InquiryForm from "@/components/contact/InquiryForm";
 
-export default function InquirySection({ content }) {
+export default function InquirySection({ content, initialEventType = "" }) {
   return (
     <section
       id="inquiry-form"
@@ -42,6 +42,7 @@ export default function InquirySection({ content }) {
               labels={content.form?.labels}
               messagePlaceholder={content.form?.messagePlaceholder}
               submitLabel={content.form?.submitLabel}
+              initialEventType={initialEventType}
             />
           </div>
         </div>

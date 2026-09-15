@@ -7,6 +7,7 @@ import {
   getDefaultServicesForm,
   mergeServicesForm,
 } from "@/lib/services/content";
+import MenuImageField from "@/components/admin/menus/MenuImageField";
 
 function Field({ id, label, hint, children }) {
   return (
@@ -139,8 +140,8 @@ export default function ServicesEditor() {
         Services
       </h1>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-600">
-        Edit the existing Services page copy. Images, order, numbering, and
-        layout stay the same.
+        Edit the existing Services page copy and replace each service image.
+        Order, numbering, and layout stay the same.
       </p>
 
       {loading ? (
@@ -269,6 +270,15 @@ export default function ServicesEditor() {
                     className={inputClass}
                   />
                 </Field>
+                <MenuImageField
+                  id={`services-item-image-${item.number}`}
+                  image={item.image}
+                  folder={`services/${item.number}`}
+                  onChange={(image) => updateItem(index, "image", image)}
+                  onError={(text) => {
+                    if (text) setMessage({ type: "error", text });
+                  }}
+                />
               </fieldset>
             ))}
           </div>

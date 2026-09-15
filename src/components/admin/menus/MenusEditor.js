@@ -9,6 +9,7 @@ import {
 } from "@/lib/menus/content";
 import MenuImageField from "@/components/admin/menus/MenuImageField";
 import MenuItemsManager from "@/components/admin/menus/MenuItemsManager";
+import CorporateLunchPackagesManager from "@/components/admin/menus/CorporateLunchPackagesManager";
 
 function Field({ id, label, hint, children }) {
   return (
@@ -137,7 +138,8 @@ export default function MenusEditor() {
       </h1>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-neutral-600">
         Manage the current public Menus page: hero, information strip, intro,
-        yacht collections, private celebrations, and custom event menus.
+        yacht collections, private celebrations, corporate lunches, and custom
+        event menus.
       </p>
 
       {loading ? (
@@ -387,6 +389,54 @@ export default function MenusEditor() {
               showPrice
               onChange={(items) =>
                 updateSection("celebrations", "items", items)
+              }
+              onError={(text) => {
+                if (text) showMessage("error", text);
+              }}
+            />
+          </fieldset>
+
+          <fieldset className="space-y-4 rounded-lg border border-neutral-200 bg-white p-5">
+            <legend className="px-1 text-sm font-semibold tracking-wide text-neutral-800 uppercase">
+              Corporate Lunches & Office Catering
+            </legend>
+            <Field id="menus-lunch-eyebrow" label="Section heading">
+              <input
+                id="menus-lunch-eyebrow"
+                type="text"
+                value={form.corporateLunches.eyebrow}
+                onChange={(event) =>
+                  updateSection("corporateLunches", "eyebrow", event.target.value)
+                }
+                className={inputClass}
+              />
+            </Field>
+            <Field id="menus-lunch-copy" label="Introduction">
+              <textarea
+                id="menus-lunch-copy"
+                rows={3}
+                value={form.corporateLunches.copy}
+                onChange={(event) =>
+                  updateSection("corporateLunches", "copy", event.target.value)
+                }
+                className={inputClass}
+              />
+            </Field>
+            <Field id="menus-lunch-cta" label="Button text">
+              <input
+                id="menus-lunch-cta"
+                type="text"
+                value={form.corporateLunches.ctaLabel}
+                onChange={(event) =>
+                  updateSection("corporateLunches", "ctaLabel", event.target.value)
+                }
+                className={inputClass}
+              />
+            </Field>
+            <CorporateLunchPackagesManager
+              packages={form.corporateLunches.packages}
+              onChange={(packages) =>
+                updateSection("corporateLunches", "packages", packages)
               }
               onError={(text) => {
                 if (text) showMessage("error", text);

@@ -16,7 +16,6 @@ export default function PaymentLinkDialog({ draft, onClose, onCreated, onRequest
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState(null);
   const [createdUrl, setCreatedUrl] = useState(null);
-  const [copied, setCopied] = useState(false);
   const [messageCopied, setMessageCopied] = useState(false);
 
   useEffect(() => {
@@ -51,23 +50,12 @@ export default function PaymentLinkDialog({ draft, onClose, onCreated, onRequest
     }
 
     setCreatedUrl(result.url);
-    setCopied(false);
     setMessageCopied(false);
     onCreated?.({
       url: result.url,
       paymentType: draft.paymentType,
       amount: draft.amount,
     });
-  }
-
-  async function onCopy() {
-    if (!createdUrl) return;
-    try {
-      await navigator.clipboard.writeText(createdUrl);
-      setCopied(true);
-    } catch {
-      setError("The payment link could not be copied.");
-    }
   }
 
   async function onCopyMessage() {
@@ -164,18 +152,15 @@ export default function PaymentLinkDialog({ draft, onClose, onCreated, onRequest
             <p className="break-all rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-xs text-neutral-700">
               {createdUrl}
             </p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={onCopy}
-                className="rounded-md border border-neutral-300 px-4 py-2.5 text-xs font-medium tracking-[0.16em] text-neutral-700 uppercase"
-              >
-                {copied ? "Copied" : "Copy payment link"}
-              </button>
+            <div
+              className={`grid grid-cols-1 gap-2 ${
+                hasValidEmail(draft.clientEmail) ? "sm:grid-cols-3" : "sm:grid-cols-2"
+              }`}
+            >
               <button
                 type="button"
                 onClick={onCopyMessage}
-                className="rounded-md border border-neutral-300 px-4 py-2.5 text-xs font-medium tracking-[0.16em] text-neutral-700 uppercase"
+                className="inline-flex w-full items-center justify-center rounded-md border border-neutral-300 px-4 py-2.5 text-center text-xs font-medium tracking-[0.16em] text-neutral-700 uppercase"
               >
                 {messageCopied ? "Message copied" : "Copy payment message"}
               </button>
@@ -183,7 +168,7 @@ export default function PaymentLinkDialog({ draft, onClose, onCreated, onRequest
                 href={createdUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="rounded-md bg-[#B5935A] px-4 py-2.5 text-xs font-medium tracking-[0.16em] text-white uppercase"
+                className="inline-flex w-full items-center justify-center rounded-md bg-[#B5935A] px-4 py-2.5 text-center text-xs font-medium tracking-[0.16em] text-white uppercase"
               >
                 Open payment page
               </a>
@@ -200,7 +185,7 @@ export default function PaymentLinkDialog({ draft, onClose, onCreated, onRequest
                       clientEmail: draft.clientEmail,
                     })
                   }
-                  className="rounded-md bg-[#B5935A] px-4 py-2.5 text-xs font-medium tracking-[0.16em] text-white uppercase transition-colors hover:bg-[#9a7b45]"
+                  className="inline-flex w-full items-center justify-center rounded-md bg-[#B5935A] px-4 py-2.5 text-center text-xs font-medium tracking-[0.16em] text-white uppercase transition-colors hover:bg-[#9a7b45]"
                 >
                   Send payment link
                 </button>

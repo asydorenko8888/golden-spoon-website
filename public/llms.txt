@@ -1,0 +1,26 @@
+# Golden Spoon Boutique Catering
+
+> Elegant European-inspired boutique catering for private celebrations, corporate events, yacht catering and special occasions throughout South Florida (Miami-Dade, Broward County, Palm Beach County).
+
+## Pages
+
+- [Home](/)
+- [About](/about)
+- [Services](/services)
+- [Gallery](/gallery)
+- [Menus](/menus)
+- [FAQ](/faq)
+- [Contact](/contact)
+
+## Services
+
+- Private Parties
+- Corporate Events
+- Grazing Tables
+- Yacht Catering
+- Custom Menus
+
+## Contact
+
+- Phone: 786.519.2902
+- Instagram: https://www.instagram.com/goldenspoon.events/

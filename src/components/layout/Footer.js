@@ -106,7 +106,15 @@ export default function Footer({ content = site }) {
 
         <div className="mt-3.5 border-t border-ink/15 pt-2.5">
           <p className="text-[0.68rem] tracking-wide text-ink/70">
-            © {year} {copyrightName}
+            © {year} {copyrightName} · Website by{" "}
+            <a
+              href="https://professorwebstudio.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-gold"
+            >
+              Professor Web Studio
+            </a>
           </p>
         </div>
       </Container>
@@ -202,7 +210,15 @@ export default function Footer({ content = site }) {
 
         <div className="mt-7 flex flex-col gap-1.5 border-t border-ink/15 pt-3 text-[0.9rem] tracking-wide text-ink/70 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {year} {content.name}
+            © {year} {content.name} · Website by{" "}
+            <a
+              href="https://professorwebstudio.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-gold"
+            >
+              Professor Web Studio
+            </a>
           </p>
           <p>{content.location}</p>
         </div>
